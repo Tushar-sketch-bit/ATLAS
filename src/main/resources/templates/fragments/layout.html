@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle} + ' · ATLAS'">ATLAS</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<header th:fragment="header(activeNav)" class="site-header">
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="header-inner">
+        <a class="brand" th:href="@{/}">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 2 14 13H2L8 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                    <circle cx="8" cy="10" r="1.2" fill="currentColor"/>
+                </svg>
+            </span>
+            <span>ATLAS</span>
+        </a>
+
+        <nav class="nav-group" aria-label="Primary navigation" th:if="${isAuthenticated}">
+            <a class="nav-link"
+               th:classappend="${activeNav == 'profile'} ? ' active' : ''"
+               th:href="@{/profile}">Profile</a>
+            <span class="user-pill" th:text="${currentEmail}" th:title="${currentEmail}">user@ngo.org</span>
+            <form class="inline-form" th:action="@{/logout}" method="post">
+                <button type="submit" class="btn btn-ghost">Log out</button>
+            </form>
+        </nav>
+
+        <nav class="nav-group" aria-label="Account navigation" th:unless="${isAuthenticated}">
+            <a class="nav-link"
+               th:classappend="${activeNav == 'login'} ? ' active' : ''"
+               th:href="@{/login}">Log in</a>
+            <a class="nav-link"
+               th:if="${registrationOpen}"
+               th:classappend="${activeNav == 'signup'} ? ' active' : ''"
+               th:href="@{/signup}">Sign up</a>
+        </nav>
+    </div>
+</header>
+
+<footer th:fragment="footer" class="site-footer">
+    <p>ATLAS · Offline prototype for grassroots education NGOs · All scores and guidance are illustrative, not validated.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign up')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('signup')}"></header>
+
+<main id="main-content" class="page-shell page-shell--narrow">
+    <div class="page-header">
+        <span class="eyebrow">First-time setup</span>
+        <h1 class="page-title">Create your NGO account</h1>
+        <p class="page-subtitle">Set up the single local login for this workspace. Once created, sign-up closes.</p>
+    </div>
+
+    <div class="alert alert-error" role="alert" th:if="${errorMessage}">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
+    <form class="card" th:action="@{/signup}" th:object="${signupForm}" method="post" novalidate>
+        <div class="card-section field-stack">
+            <div class="field">
+                <label for="email">Work email<span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="email"
+                       type="email"
+                       th:field="*{email}"
+                       autocomplete="username"
+                       placeholder="coordinator@example.org"
+                       th:classappend="${#fields.hasErrors('email')} ? ' input-error' : ''"
+                       required>
+                <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+            </div>
+
+            <div class="field">
+                <label for="password">Password<span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="password"
+                       type="password"
+                       th:field="*{password}"
+                       autocomplete="new-password"
+                       placeholder="At least 8 characters"
+                       th:classappend="${#fields.hasErrors('password')} ? ' input-error' : ''"
+                       required>
+                <p class="field-hint">Stored securely using BCrypt hashing on this machine.</p>
+                <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></p>
+            </div>
+
+            <div class="field">
+                <label for="confirmPassword">Confirm password<span class="required-mark" aria-hidden="true">*</span></label>
+                <input id="confirmPassword"
+                       type="password"
+                       th:field="*{confirmPassword}"
+                       autocomplete="new-password"
+                       placeholder="Repeat your password"
+                       th:classappend="${#fields.hasErrors('confirmPassword')} ? ' input-error' : ''"
+                       required>
+                <p class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></p>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary btn-full">Create account</button>
+        </div>
+    </form>
+
+    <p class="auth-switch">
+        Already set up? <a th:href="@{/login}">Log in</a>
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

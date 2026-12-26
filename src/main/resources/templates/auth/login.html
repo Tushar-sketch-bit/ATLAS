@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Log in')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('login')}"></header>
+
+<main id="main-content" class="page-shell page-shell--narrow">
+    <div class="page-header">
+        <span class="eyebrow">Local workspace</span>
+        <h1 class="page-title">Sign in to ATLAS</h1>
+        <p class="page-subtitle">Pick up your NGO profile, problem diagnosis, and starting plan.</p>
+    </div>
+
+    <div class="alert alert-success" role="status" th:if="${param.registered}">
+        <p>Account created. Sign in with your email and password to continue.</p>
+    </div>
+    <div class="alert alert-success" role="status" th:if="${param.logout}">
+        <p>You have been logged out.</p>
+    </div>
+    <div class="alert alert-error" role="alert" th:if="${param.error}">
+        <p>Invalid email or password. Please try again.</p>
+    </div>
+    <div class="alert alert-info" role="status" th:if="${param.closed}">
+        <p>Sign-up is closed because an account already exists for this workspace.</p>
+    </div>
+
+    <form class="card" th:action="@{/login}" method="post">
+        <div class="card-section field-stack">
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email"
+                       name="email"
+                       type="email"
+                       autocomplete="username"
+                       placeholder="coordinator@example.org"
+                       required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password"
+                       name="password"
+                       type="password"
+                       autocomplete="current-password"
+                       placeholder="Your password"
+                       required>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary btn-full">Log in</button>
+        </div>
+    </form>
+
+    <p class="auth-switch" th:if="${registrationOpen}">
+        First time here? <a th:href="@{/signup}">Create the NGO account</a>
+    </p>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

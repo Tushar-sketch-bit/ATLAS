@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('NGO Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('profile')}"></header>
+
+<main id="main-content" class="page-shell">
+    <div class="page-header">
+        <span class="eyebrow">Step 1 · Profile</span>
+        <h1 class="page-title">Tell us about your NGO</h1>
+        <p class="page-subtitle">A quick snapshot so later recommendations match your team size, internet, and devices.</p>
+    </div>
+
+    <div class="alert alert-success" role="status" th:if="${param.saved}">
+        <p>Profile saved. You can update these details at any time.</p>
+    </div>
+
+    <form class="card" th:action="@{/profile}" th:object="${profileForm}" method="post" novalidate>
+        <div class="card-section alert-section" th:if="${#fields.hasAnyErrors()}">
+            <div class="alert alert-error alert--flush" role="alert">
+                <p>Please review the highlighted fields below and try again.</p>
+            </div>
+        </div>
+
+        <!-- Organisation Basics -->
+        <div class="card-section">
+            <h2 class="card-title">Organisation details</h2>
+            <p class="card-desc">Use mock or organisation-level information only. Do not enter beneficiary names or personal data.</p>
+
+            <div class="form-grid">
+                <div class="field field--full">
+                    <label for="name">Organisation name<span class="required-mark" aria-hidden="true">*</span></label>
+                    <input id="name"
+                           type="text"
+                           th:field="*{name}"
+                           placeholder="e.g. Udaan Learning Collective"
+                           th:classappend="${#fields.hasErrors('name')} ? ' input-error' : ''"
+                           required>
+                    <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="size">Team size<span class="required-mark" aria-hidden="true">*</span></label>
+                    <select id="size"
+                            th:field="*{size}"
+                            th:classappend="${#fields.hasErrors('size')} ? ' input-error' : ''"
+                            required>
+                        <option value="">Select team size</option>
+                        <option value="1-5 staff">1–5 staff</option>
+                        <option value="6-15 staff">6–15 staff</option>
+                        <option value="16-40 staff">16–40 staff</option>
+                        <option value="41+ staff">41+ staff</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('size')}" th:errors="*{size}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="location">Location<span class="required-mark" aria-hidden="true">*</span></label>
+                    <input id="location"
+                           type="text"
+                           th:field="*{location}"
+                           placeholder="e.g. Wardha, Maharashtra"
+                           th:classappend="${#fields.hasErrors('location')} ? ' input-error' : ''"
+                           required>
+                    <p class="field-error" th:if="${#fields.hasErrors('location')}" th:errors="*{location}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="sector">Sector<span class="required-mark" aria-hidden="true">*</span></label>
+                    <select id="sector"
+                            th:field="*{sector}"
+                            th:classappend="${#fields.hasErrors('sector')} ? ' input-error' : ''"
+                            required>
+                        <option value="education">Education</option>
+                        <option value="health" disabled>Health (Planned)</option>
+                        <option value="livelihoods" disabled>Livelihoods (Planned)</option>
+                        <option value="environment" disabled>Environment (Planned)</option>
+                        <option value="governance" disabled>Civic &amp; governance (Planned)</option>
+                    </select>
+                    <p class="field-hint">Only Education is active in this prototype.</p>
+                    <p class="field-error" th:if="${#fields.hasErrors('sector')}" th:errors="*{sector}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="languages">Working languages</label>
+                    <input id="languages"
+                           type="text"
+                           th:field="*{languages}"
+                           placeholder="e.g. Marathi, Hindi, English">
+                    <p class="field-error" th:if="${#fields.hasErrors('languages')}" th:errors="*{languages}"></p>
+                </div>
+
+                <div class="field field--full">
+                    <label for="focusAreas">Focus areas</label>
+                    <input id="focusAreas"
+                           type="text"
+                           th:field="*{focusAreas}"
+                           placeholder="e.g. After-school tutoring, foundational literacy, parent outreach">
+                    <p class="field-error" th:if="${#fields.hasErrors('focusAreas')}" th:errors="*{focusAreas}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connectivity & Tech Context -->
+        <div class="card-section">
+            <h2 class="card-title">Connectivity &amp; devices</h2>
+            <p class="card-desc">ATLAS adapts your action plan for offline realities and shared phones.</p>
+
+            <div class="form-grid">
+                <fieldset class="choice-fieldset field--full">
+                    <legend>Internet reliability<span class="required-mark" aria-hidden="true">*</span></legend>
+                    <div class="choice-grid">
+                        <label class="choice-option" th:each="opt : ${internetOptions}">
+                            <input type="radio"
+                                   th:field="*{internet}"
+                                   th:value="${opt.name()}"
+                                   required>
+                            <span class="choice-box">
+                                <span class="choice-dot" aria-hidden="true"></span>
+                                <span class="choice-copy">
+                                    <span class="choice-title" th:text="${opt.label}">Weak</span>
+                                    <span class="choice-meta" th:text="${opt.description}">Drops often or mobile-only</span>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    <p class="field-error" th:if="${#fields.hasErrors('internet')}" th:errors="*{internet}"></p>
+                </fieldset>
+
+                <fieldset class="choice-fieldset field--full">
+                    <legend>Staff smartphones<span class="required-mark" aria-hidden="true">*</span></legend>
+                    <div class="choice-grid">
+                        <label class="choice-option" th:each="opt : ${smartphoneOptions}">
+                            <input type="radio"
+                                   th:field="*{smartphones}"
+                                   th:value="${opt.name()}"
+                                   required>
+                            <span class="choice-box">
+                                <span class="choice-dot" aria-hidden="true"></span>
+                                <span class="choice-copy">
+                                    <span class="choice-title" th:text="${opt.label}">Few</span>
+                                    <span class="choice-meta" th:text="${opt.description}">Shared or limited devices</span>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    <p class="field-error" th:if="${#fields.hasErrors('smartphones')}" th:errors="*{smartphones}"></p>
+                </fieldset>
+
+                <div class="field field--full">
+                    <label for="techSupport">Who handles tech issues today?</label>
+                    <input id="techSupport"
+                           type="text"
+                           th:field="*{techSupport}"
+                           placeholder="e.g. No dedicated person; one coordinator helps with spreadsheets">
+                    <p class="field-error" th:if="${#fields.hasErrors('techSupport')}" th:errors="*{techSupport}"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Donor Reporting -->
+        <div class="card-section">
+            <h2 class="card-title">Reporting</h2>
+            <p class="card-desc">Helps highlight whether reporting cadence adds pressure to your team.</p>
+
+            <div class="field">
+                <label for="donorReports">Donor reporting frequency &amp; format</label>
+                <textarea id="donorReports"
+                          th:field="*{donorReports}"
+                          placeholder="e.g. Quarterly Excel reports on attendance, enrolment, and assessment progress"></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('donorReports')}" th:errors="*{donorReports}"></p>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <span class="muted-note">Problem tree &amp; rating steps come next in Milestone 2.</span>
+            <button type="submit" class="btn btn-primary">Save profile</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
