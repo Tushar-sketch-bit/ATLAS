@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="stepper(stepper)" class="stepper-card" aria-label="Assessment progress" th:if="${stepper != null}">
+    <div class="stepper-top">
+        <span class="stepper-summary">
+            Step <strong class="tabular" th:text="${stepper.currentNumber}">1</strong>
+            of <strong class="tabular" th:text="${stepper.totalSteps}">8</strong>
+            <span class="stepper-dot-sep" aria-hidden="true">·</span>
+            <span th:text="${stepper.currentLabel}">Profile</span>
+        </span>
+        <span class="badge tabular" th:text="${stepper.completedCount} + ' / ' + ${stepper.totalSteps} + ' done'">0 / 8 done</span>
+    </div>
+
+    <div class="progress-track" role="progressbar"
+         th:attr="aria-valuenow=${stepper.completedCount},aria-valuemin=0,aria-valuemax=${stepper.totalSteps}">
+        <div class="progress-fill" th:classappend="${stepper.progressClass}"></div>
+    </div>
+
+    <ol class="stepper">
+        <li class="stepper-item"
+            th:each="item : ${stepper.items}"
+            th:classappend="${item.active} ? ' is-active' : (${item.completed} ? ' is-done' : '')">
+            <a class="stepper-link"
+               th:href="@{${item.href}}"
+               th:attr="aria-current=${item.active} ? 'step' : null">
+                <span class="stepper-node" aria-hidden="true">
+                    <svg th:if="${item.completed and !item.active}" width="11" height="11" viewBox="0 0 12 12" fill="none">
+                        <path d="m2 6 2.5 2.5L10 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span th:unless="${item.completed and !item.active}" class="tabular" th:text="${item.number}">1</span>
+                </span>
+                <span class="stepper-label" th:text="${item.label}">Profile</span>
+            </a>
+        </li>
+    </ol>
+</nav>
+</body>
+</html>

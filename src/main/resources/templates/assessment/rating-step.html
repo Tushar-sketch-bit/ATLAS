@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${ratingStep.title} + ' · Rating Step ' + ${ratingStep.step})}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('assessment')}"></header>
+
+<main id="main-content" class="page-shell">
+    <nav th:replace="~{fragments/stepper :: stepper(${stepper})}"></nav>
+
+    <div class="page-header">
+        <span class="eyebrow" th:text="'Rating page ' + ${ratingStep.step} + ' of ' + ${totalSteps}">Rating page 1 of 5</span>
+        <h1 class="page-title" th:text="${ratingStep.title}">Tools</h1>
+        <p class="page-subtitle" th:text="${ratingStep.subtitle}">Rate how well this area works today.</p>
+    </div>
+
+    <div class="alert alert-success" role="status" th:if="${param.done}">
+        <p th:if="${assessmentComplete}">
+            <strong>All steps saved!</strong> Your problem tree and all 15 ratings are persisted in H2.
+            Milestone 3 will unlock your scored results and 3-action plan at <code>/results</code>.
+        </p>
+        <p th:unless="${assessmentComplete}">
+            <strong>Step 5 saved!</strong> Use the stepper above to finish any earlier incomplete step before results unlock in Milestone 3.
+        </p>
+    </div>
+
+    <form th:action="@{/assessment/step/{step}(step=${ratingStep.step})}" th:object="${ratingForm}" method="post" novalidate>
+        <div class="alert alert-error" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <p>Please select a rating for all three statements before moving to the next page.</p>
+        </div>
+
+        <fieldset class="card rating-card" th:each="q, qStat : ${ratingStep.questions}">
+            <legend class="rating-statement">
+                <span class="rating-num tabular" th:text="${qStat.count}">1</span>
+                <span th:text="${q.text}">Statement text</span>
+            </legend>
+
+            <div class="scale-row">
+                <label class="scale-option" th:each="opt : ${scale}">
+                    <input type="radio"
+                           th:id="${q.id + '-' + opt.value}"
+                           th:name="${'r' + qStat.count}"
+                           th:value="${opt.value}"
+                           th:checked="${ratingForm.getValueAt(qStat.index) == opt.value}">
+                    <span class="scale-control">
+                        <span class="scale-dot" aria-hidden="true"></span>
+                        <span class="scale-label" th:text="${opt.shortLabel}">Agree</span>
+                    </span>
+                </label>
+            </div>
+
+            <p class="field-error rating-error" th:if="${qStat.index == 0 and #fields.hasErrors('r1')}" th:errors="*{r1}"></p>
+            <p class="field-error rating-error" th:if="${qStat.index == 1 and #fields.hasErrors('r2')}" th:errors="*{r2}"></p>
+            <p class="field-error rating-error" th:if="${qStat.index == 2 and #fields.hasErrors('r3')}" th:errors="*{r3}"></p>
+        </fieldset>
+
+        <div class="step-actions">
+            <button type="submit"
+                    name="direction"
+                    value="back"
+                    formnovalidate
+                    class="btn btn-secondary">Back</button>
+            <button type="submit"
+                    name="direction"
+                    value="next"
+                    class="btn btn-primary"
+                    th:text="${ratingStep.step < totalSteps} ? 'Save &amp; Next' : 'Save ratings'">Save &amp; Next</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

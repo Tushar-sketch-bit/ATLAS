@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Narrow Down Your Problem')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('assessment')}"></header>
+
+<main id="main-content" class="page-shell">
+    <nav th:replace="~{fragments/stepper :: stepper(${stepper})}"></nav>
+
+    <div class="page-header">
+        <span class="eyebrow">Step 3 · Clarify</span>
+        <h1 class="page-title">Let's narrow it down</h1>
+        <p class="page-subtitle">Answer three quick questions about last week, then pick a branch or continue without one.</p>
+    </div>
+
+    <form class="card" th:action="@{/assessment/problem/not-sure}" th:object="${unsureForm}" method="post" novalidate>
+        <div class="card-section alert-section" th:if="${#fields.hasAnyErrors()}">
+            <div class="alert alert-error alert--flush" role="alert">
+                <p>Please answer the three prompts and select an option below.</p>
+            </div>
+        </div>
+
+        <div class="card-section field-stack">
+            <div class="field">
+                <label for="stopped" th:text="${content.unsureQuestions[0].prompt}">Describe last week. Where did work stop or repeat?</label>
+                <textarea id="stopped"
+                          th:field="*{stopped}"
+                          th:placeholder="${content.unsureQuestions[0].placeholder}"
+                          th:classappend="${#fields.hasErrors('stopped')} ? ' input-error' : ''"
+                          required></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('stopped')}" th:errors="*{stopped}"></p>
+            </div>
+
+            <div class="field">
+                <label for="whereKept" th:text="${content.unsureQuestions[1].prompt}">Where do you keep this information?</label>
+                <textarea id="whereKept"
+                          th:field="*{whereKept}"
+                          th:placeholder="${content.unsureQuestions[1].placeholder}"
+                          th:classappend="${#fields.hasErrors('whereKept')} ? ' input-error' : ''"
+                          required></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('whereKept')}" th:errors="*{whereKept}"></p>
+            </div>
+
+            <div class="field">
+                <label for="whoChanges" th:text="${content.unsureQuestions[2].prompt}">Who changes it?</label>
+                <textarea id="whoChanges"
+                          th:field="*{whoChanges}"
+                          th:placeholder="${content.unsureQuestions[2].placeholder}"
+                          th:classappend="${#fields.hasErrors('whoChanges')} ? ' input-error' : ''"
+                          required></textarea>
+                <p class="field-error" th:if="${#fields.hasErrors('whoChanges')}" th:errors="*{whoChanges}"></p>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <fieldset class="choice-fieldset">
+                <legend>Now, which branch feels closest?<span class="required-mark" aria-hidden="true">*</span></legend>
+                <div class="branch-grid">
+                    <label class="choice-option" th:each="branch : ${content.branches}">
+                        <input type="radio"
+                               th:field="*{branch}"
+                               th:value="${branch.code}">
+                        <span class="choice-box choice-box--branch">
+                            <span class="choice-dot" aria-hidden="true"></span>
+                            <span class="choice-copy">
+                                <span class="choice-title" th:text="${branch.label}">Branch</span>
+                                <span class="choice-meta" th:text="${branch.description}">Description</span>
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="choice-option branch-grid--full">
+                        <input type="radio"
+                               th:field="*{branch}"
+                               value="NONE">
+                        <span class="choice-box choice-box--branch">
+                            <span class="choice-dot" aria-hidden="true"></span>
+                            <span class="choice-copy">
+                                <span class="choice-title">Still not sure — continue without a priority branch</span>
+                                <span class="choice-meta">We will mark this as needs discussion and pick actions purely from your 5 rating scores.</span>
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('branch')}" th:errors="*{branch}"></p>
+            </fieldset>
+        </div>
+
+        <div class="card-footer">
+            <a class="btn btn-secondary" th:href="@{/assessment/problem}">Back</a>
+            <button type="submit" class="btn btn-primary">Next</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

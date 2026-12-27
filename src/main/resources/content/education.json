@@ -1,0 +1,291 @@
+{
+  "sector": "education",
+  "scale": [
+    { "value": 1, "label": "Strongly disagree", "shortLabel": "Strongly disagree" },
+    { "value": 2, "label": "Disagree", "shortLabel": "Disagree" },
+    { "value": 3, "label": "Neither", "shortLabel": "Neither" },
+    { "value": 4, "label": "Agree", "shortLabel": "Agree" },
+    { "value": 5, "label": "Strongly agree", "shortLabel": "Strongly agree" }
+  ],
+  "tieOrder": ["data", "workflows", "tools", "skills", "challenges"],
+  "rootQuestion": "What problem do you want to solve first?",
+  "unsureQuestions": [
+    {
+      "id": "tree.unsure.stopped",
+      "prompt": "Describe last week. Where did work stop or repeat?",
+      "placeholder": "e.g. We spent Friday re-typing attendance sheets from three centres."
+    },
+    {
+      "id": "tree.unsure.where",
+      "prompt": "Where do you keep this information?",
+      "placeholder": "e.g. Paper registers, WhatsApp photos, and two laptops."
+    },
+    {
+      "id": "tree.unsure.who",
+      "prompt": "Who changes it?",
+      "placeholder": "e.g. Teachers write in registers; one coordinator updates Excel."
+    }
+  ],
+  "endingQuestions": {
+    "triedBefore": {
+      "id": "tree.tried_before",
+      "prompt": "What did you try before?",
+      "placeholder": "e.g. Shared a spreadsheet link on WhatsApp, but not everyone opened it."
+    },
+    "goal3Months": {
+      "id": "tree.goal_3months",
+      "prompt": "What result do you want in 3 months?",
+      "placeholder": "e.g. One clean attendance list ready every Friday without double entry."
+    }
+  },
+  "branches": [
+    {
+      "code": "A",
+      "label": "A. Enrolment and attendance",
+      "description": "Registering new students and spotting absences early.",
+      "area": "workflows",
+      "q1": {
+        "prompt": "How do you record a new student?",
+        "options": [
+          {
+            "value": "paper",
+            "label": "Paper",
+            "followUp": "Who types it later, and what gets lost?"
+          },
+          {
+            "value": "spreadsheet",
+            "label": "Spreadsheet",
+            "followUp": "How do you find duplicates?"
+          }
+        ]
+      },
+      "q2": {
+        "prompt": "What happens when a student stops attending?",
+        "options": [
+          {
+            "value": "found_late",
+            "label": "Found late",
+            "followUp": "Who checks, and how frequently?"
+          },
+          {
+            "value": "no_followup",
+            "label": "No follow-up",
+            "followUp": "Who must contact the family?"
+          }
+        ]
+      }
+    },
+    {
+      "code": "B",
+      "label": "B. Teaching and results",
+      "description": "Tracking student learning and handling classroom gaps.",
+      "area": "tools",
+      "q1": {
+        "prompt": "How do you know that a student learns?",
+        "options": [
+          {
+            "value": "tests",
+            "label": "Tests",
+            "followUp": "Where do you keep marks?"
+          },
+          {
+            "value": "no_tests",
+            "label": "No tests",
+            "followUp": "What do teachers observe?"
+          }
+        ]
+      },
+      "q2": {
+        "prompt": "What makes lessons difficult?",
+        "options": [
+          {
+            "value": "devices_internet",
+            "label": "Devices or internet",
+            "followUp": "What do students have at home?"
+          },
+          {
+            "value": "language_content",
+            "label": "Language or content",
+            "followUp": "What do they not understand?"
+          }
+        ]
+      }
+    },
+    {
+      "code": "C",
+      "label": "C. Teachers and volunteers",
+      "description": "Assigning staff, covering absences, and building confidence.",
+      "area": "skills",
+      "q1": {
+        "prompt": "How do you assign teachers?",
+        "options": [
+          {
+            "value": "manual",
+            "label": "Manual",
+            "followUp": "What happens when a teacher is absent?"
+          },
+          {
+            "value": "digital_timetable",
+            "label": "Digital tool or fixed timetable",
+            "followUp": "Who updates it when a teacher changes?"
+          }
+        ]
+      },
+      "q2": {
+        "prompt": "Which digital work is difficult?",
+        "options": [
+          {
+            "value": "skills",
+            "label": "Skills",
+            "followUp": "Which task needs help?"
+          },
+          {
+            "value": "time",
+            "label": "Time",
+            "followUp": "Which report takes longest?"
+          }
+        ]
+      }
+    },
+    {
+      "code": "D",
+      "label": "D. Data and donor reports",
+      "description": "Keeping reliable records and preparing accurate reports.",
+      "area": "data",
+      "q1": {
+        "prompt": "How do you prepare a donor report?",
+        "options": [
+          {
+            "value": "many_files",
+            "label": "Many files",
+            "followUp": "Which numbers disagree?"
+          },
+          {
+            "value": "missing_data",
+            "label": "Missing data",
+            "followUp": "What changed before the loss?"
+          }
+        ]
+      },
+      "q2": {
+        "prompt": "Who can edit student data?",
+        "options": [
+          {
+            "value": "everyone",
+            "label": "Everyone",
+            "followUp": "How do you trace changes?"
+          },
+          {
+            "value": "one_person",
+            "label": "One person",
+            "followUp": "What happens when they are away?"
+          }
+        ]
+      }
+    }
+  ],
+  "ratingSteps": [
+    {
+      "step": 1,
+      "area": "tools",
+      "title": "Tools",
+      "subtitle": "Rate how well your current devices, internet, and daily tools support staff.",
+      "questions": [
+        { "id": "tools.1", "text": "Our staff have devices for their work." },
+        { "id": "tools.2", "text": "Our internet works when we need it." },
+        { "id": "tools.3", "text": "Our tools suit our daily work." }
+      ]
+    },
+    {
+      "step": 2,
+      "area": "workflows",
+      "title": "Workflows",
+      "subtitle": "Rate how consistently your team registers students, checks attendance, and avoids duplicate work.",
+      "questions": [
+        { "id": "workflows.1", "text": "We record each new student the same way." },
+        { "id": "workflows.2", "text": "We follow up quickly when a student is absent." },
+        { "id": "workflows.3", "text": "We rarely enter the same information twice." }
+      ]
+    },
+    {
+      "step": 3,
+      "area": "data",
+      "title": "Data",
+      "subtitle": "Rate how safe, organised, and recoverable your student records are.",
+      "questions": [
+        { "id": "data.1", "text": "We keep student records in one place." },
+        { "id": "data.2", "text": "We can recover a record if it is lost." },
+        { "id": "data.3", "text": "Only the correct people can change records." }
+      ]
+    },
+    {
+      "step": 4,
+      "area": "skills",
+      "title": "Team skills",
+      "subtitle": "Rate how confident your team is with everyday digital tasks and onboarding.",
+      "questions": [
+        { "id": "skills.1", "text": "Staff can use spreadsheets or forms." },
+        { "id": "skills.2", "text": "New staff get help to learn our tools." },
+        { "id": "skills.3", "text": "More than one person can do each important task." }
+      ]
+    },
+    {
+      "step": 5,
+      "area": "challenges",
+      "title": "Challenges",
+      "subtitle": "Rate whether your team has the time and readiness to improve how you work.",
+      "questions": [
+        { "id": "challenges.1", "text": "We have time to improve how we work." },
+        { "id": "challenges.2", "text": "We can prepare reports on time." },
+        { "id": "challenges.3", "text": "Our team is ready to try a new method." }
+      ]
+    }
+  ],
+  "actions": {
+    "tools": {
+      "area": "tools",
+      "label": "Tools",
+      "title": "List devices and gaps, then select one free tool that fits",
+      "effort": "Low",
+      "weakInternetAdjustment": "Select a tool that works offline",
+      "unknownInsight": "Small teams often keep paying in lost time for mismatched tools instead of checking what each device can already do.",
+      "howWeHelp": "Use a one-page device inventory template and run a 30-minute trial of one free tool with two staff members before rolling it out."
+    },
+    "workflows": {
+      "area": "workflows",
+      "label": "Workflows",
+      "title": "Write one standard process with a simple form",
+      "effort": "Medium",
+      "weakInternetAdjustment": "Use a paper form with a weekly entry time",
+      "unknownInsight": "Hidden rework usually starts when different centres record the same student details in slightly different ways.",
+      "howWeHelp": "Draft a one-page intake and attendance checklist together, test it for one week with one class, and remove duplicate columns."
+    },
+    "data": {
+      "area": "data",
+      "label": "Data",
+      "title": "Make one master sheet with access rules and a weekly backup",
+      "effort": "Medium",
+      "weakInternetAdjustment": "Keep an offline copy",
+      "unknownInsight": "Most reporting mismatches come from multiple versions of the same file rather than missing effort from your team.",
+      "howWeHelp": "Set up a single locked master sheet with named edit roles and a fixed Friday backup reminder saved outside the main device."
+    },
+    "skills": {
+      "area": "skills",
+      "label": "Team skills",
+      "title": "Train two people on one task and write a one-page guide",
+      "effort": "Low",
+      "weakInternetAdjustment": "Print the guide",
+      "unknownInsight": "When only one person knows a digital task, routine work quietly stops whenever that person is away or leaves.",
+      "howWeHelp": "Run a 45-minute paired practice session on your highest-friction task and keep a plain-language one-page guide within reach."
+    },
+    "challenges": {
+      "area": "challenges",
+      "label": "Challenges",
+      "title": "Give one person 1 hour each week for improvements",
+      "effort": "Low",
+      "weakInternetAdjustment": "No change",
+      "unknownInsight": "Without a protected weekly slot, urgent day-to-day delivery always crowds out small fixes that save hours later.",
+      "howWeHelp": "Block one recurring hour on the calendar for one owner to clear one small bottleneck and share a two-line update with the team."
+    }
+  }
+}

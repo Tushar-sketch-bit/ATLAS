@@ -5,6 +5,8 @@
 <header th:replace="~{fragments/layout :: header('profile')}"></header>
 
 <main id="main-content" class="page-shell">
+    <nav th:replace="~{fragments/stepper :: stepper(${stepper})}"></nav>
+
     <div class="page-header">
         <span class="eyebrow">Step 1 · Profile</span>
         <h1 class="page-title">Tell us about your NGO</h1>
@@ -173,8 +175,8 @@
         </div>
 
         <div class="card-footer">
-            <span class="muted-note">Problem tree &amp; rating steps come next in Milestone 2.</span>
-            <button type="submit" class="btn btn-primary">Save profile</button>
+            <button type="submit" name="direction" value="stay" class="btn btn-secondary">Save profile</button>
+            <button type="submit" name="direction" value="next" class="btn btn-primary">Save &amp; start questionnaire</button>
         </div>
     </form>
 </main>

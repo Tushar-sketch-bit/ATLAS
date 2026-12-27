@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Follow-up Questions')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('assessment')}"></header>
+
+<main id="main-content" class="page-shell">
+    <nav th:replace="~{fragments/stepper :: stepper(${stepper})}"></nav>
+
+    <!-- Stage 1: Pick Q1 & Q2 options for selected branch (zero-JS server round-trip) -->
+    <div th:if="${stage == 'options'}">
+        <div class="page-header">
+            <span class="eyebrow" th:text="'Step 3 · ' + ${branch.label}">Step 3 · Branch</span>
+            <h1 class="page-title">Two quick context questions</h1>
+            <p class="page-subtitle">Pick what best describes today. We will show matching follow-up prompts on the next screen.</p>
+        </div>
+
+        <form class="card" th:action="@{/assessment/problem/followup/options}" th:object="${optionsForm}" method="post" novalidate>
+            <div class="card-section alert-section" th:if="${#fields.hasAnyErrors()}">
+                <div class="alert alert-error alert--flush" role="alert">
+                    <p>Please select one option for each question.</p>
+                </div>
+            </div>
+
+            <div class="card-section">
+                <fieldset class="choice-fieldset">
+                    <legend th:text="${branch.q1.prompt}">Question 1</legend>
+                    <div class="choice-grid">
+                        <label class="choice-option" th:each="opt : ${branch.q1.options}">
+                            <input type="radio" th:field="*{q1Option}" th:value="${opt.value}">
+                            <span class="choice-box">
+                                <span class="choice-dot" aria-hidden="true"></span>
+                                <span class="choice-copy">
+                                    <span class="choice-title" th:text="${opt.label}">Option</span>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    <p class="field-error" th:if="${#fields.hasErrors('q1Option')}" th:errors="*{q1Option}"></p>
+                </fieldset>
+            </div>
+
+            <div class="card-section">
+                <fieldset class="choice-fieldset">
+                    <legend th:text="${branch.q2.prompt}">Question 2</legend>
+                    <div class="choice-grid">
+                        <label class="choice-option" th:each="opt : ${branch.q2.options}">
+                            <input type="radio" th:field="*{q2Option}" th:value="${opt.value}">
+                            <span class="choice-box">
+                                <span class="choice-dot" aria-hidden="true"></span>
+                                <span class="choice-copy">
+                                    <span class="choice-title" th:text="${opt.label}">Option</span>
+                                </span>
+                            </span>
+                        </label>
+                    </div>
+                    <p class="field-error" th:if="${#fields.hasErrors('q2Option')}" th:errors="*{q2Option}"></p>
+                </fieldset>
+            </div>
+
+            <div class="card-footer">
+                <a class="btn btn-secondary" th:href="@{/assessment/problem}">Back</a>
+                <button type="submit" class="btn btn-primary">Show follow-up questions</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Stage 2: Matching follow-up prompts + ending questions -->
+    <div th:if="${stage == 'answers'}">
+        <div class="page-header">
+            <span class="eyebrow" th:text="'Step 3 · ' + ${branch.label}">Step 3 · Branch</span>
+            <h1 class="page-title">Follow-up details</h1>
+            <p class="page-subtitle">A short snapshot of what happens today, what you tried before, and your 3-month goal.</p>
+        </div>
+
+        <form class="card" th:action="@{/assessment/problem/followup}" th:object="${answersForm}" method="post" novalidate>
+            <div class="card-section alert-section" th:if="${#fields.hasAnyErrors()}">
+                <div class="alert alert-error alert--flush" role="alert">
+                    <p>Please fill in the highlighted follow-up answers before continuing.</p>
+                </div>
+            </div>
+
+            <div class="card-section field-stack">
+                <div class="context-bar">
+                    <span class="badge badge-accent" th:text="${q1Selected.label}">Paper</span>
+                    <span class="badge badge-accent" th:text="${q2Selected.label}">Found late</span>
+                    <a class="context-edit" th:href="@{/assessment/problem/followup(edit='options')}">Change options</a>
+                </div>
+
+                <div class="field">
+                    <label for="q1Followup" th:text="${q1Selected.followUp}">Follow-up 1</label>
+                    <textarea id="q1Followup"
+                              th:field="*{q1Followup}"
+                              th:classappend="${#fields.hasErrors('q1Followup')} ? ' input-error' : ''"
+                              required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('q1Followup')}" th:errors="*{q1Followup}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="q2Followup" th:text="${q2Selected.followUp}">Follow-up 2</label>
+                    <textarea id="q2Followup"
+                              th:field="*{q2Followup}"
+                              th:classappend="${#fields.hasErrors('q2Followup')} ? ' input-error' : ''"
+                              required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('q2Followup')}" th:errors="*{q2Followup}"></p>
+                </div>
+            </div>
+
+            <div class="card-section field-stack">
+                <div class="field">
+                    <label for="triedBefore" th:text="${content.endingQuestions.triedBefore.prompt}">What did you try before?</label>
+                    <textarea id="triedBefore"
+                              th:field="*{triedBefore}"
+                              th:placeholder="${content.endingQuestions.triedBefore.placeholder}"
+                              th:classappend="${#fields.hasErrors('triedBefore')} ? ' input-error' : ''"
+                              required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('triedBefore')}" th:errors="*{triedBefore}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="goal3Months" th:text="${content.endingQuestions.goal3Months.prompt}">What result do you want in 3 months?</label>
+                    <textarea id="goal3Months"
+                              th:field="*{goal3Months}"
+                              th:placeholder="${content.endingQuestions.goal3Months.placeholder}"
+                              th:classappend="${#fields.hasErrors('goal3Months')} ? ' input-error' : ''"
+                              required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('goal3Months')}" th:errors="*{goal3Months}"></p>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a class="btn btn-secondary" th:href="@{/assessment/problem/followup(edit='options')}">Back</a>
+                <button type="submit" class="btn btn-primary">Next: Rating steps</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Wrap-up mode when user remained unsure (needsDiscussion = true) -->
+    <div th:if="${stage == 'wrapup'}">
+        <div class="page-header">
+            <span class="eyebrow">Step 3 · Wrap-up</span>
+            <h1 class="page-title">Two final questions before ratings</h1>
+            <p class="page-subtitle">No priority branch was selected, so we marked your case for discussion and will use your 5 ratings to pick your actions.</p>
+        </div>
+
+        <div class="alert alert-info" role="status">
+            <p><strong>Needs discussion:</strong> Noted on your summary. Continue to the 5 short rating pages next.</p>
+        </div>
+
+        <form class="card" th:action="@{/assessment/problem/followup}" th:object="${answersForm}" method="post" novalidate>
+            <div class="card-section alert-section" th:if="${#fields.hasAnyErrors()}">
+                <div class="alert alert-error alert--flush" role="alert">
+                    <p>Please fill in both answers before continuing.</p>
+                </div>
+            </div>
+
+            <div class="card-section field-stack">
+                <div class="field">
+                    <label for="triedBeforeWrap" th:text="${content.endingQuestions.triedBefore.prompt}">What did you try before?</label>
+                    <textarea id="triedBeforeWrap"
+                              th:field="*{triedBefore}"
+                              th:placeholder="${content.endingQuestions.triedBefore.placeholder}"
+                              th:classappend="${#fields.hasErrors('triedBefore')} ? ' input-error' : ''"
+                              required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('triedBefore')}" th:errors="*{triedBefore}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="goal3MonthsWrap" th:text="${content.endingQuestions.goal3Months.prompt}">What result do you want in 3 months?</label>
+                    <textarea id="goal3MonthsWrap"
+                              th:field="*{goal3Months}"
+                              th:placeholder="${content.endingQuestions.goal3Months.placeholder}"
+                              th:classappend="${#fields.hasErrors('goal3Months')} ? ' input-error' : ''"
+                              required></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('goal3Months')}" th:errors="*{goal3Months}"></p>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <a class="btn btn-secondary" th:href="@{/assessment/problem/not-sure}">Back</a>
+                <button type="submit" class="btn btn-primary">Next: Rating steps</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

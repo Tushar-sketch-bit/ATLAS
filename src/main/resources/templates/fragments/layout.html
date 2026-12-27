@@ -25,6 +25,9 @@
             <a class="nav-link"
                th:classappend="${activeNav == 'profile'} ? ' active' : ''"
                th:href="@{/profile}">Profile</a>
+            <a class="nav-link"
+               th:classappend="${activeNav == 'assessment'} ? ' active' : ''"
+               th:href="@{/assessment/problem}">Assessment</a>
             <span class="user-pill" th:text="${currentEmail}" th:title="${currentEmail}">user@ngo.org</span>
             <form class="inline-form" th:action="@{/logout}" method="post">
                 <button type="submit" class="btn btn-ghost">Log out</button>

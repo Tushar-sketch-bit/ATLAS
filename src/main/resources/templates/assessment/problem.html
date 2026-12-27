@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Problem Tree')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('assessment')}"></header>
+
+<main id="main-content" class="page-shell">
+    <nav th:replace="~{fragments/stepper :: stepper(${stepper})}"></nav>
+
+    <div class="page-header">
+        <span class="eyebrow">Step 2 · Problem tree</span>
+        <h1 class="page-title" th:text="${content.rootQuestion}">What problem do you want to solve first?</h1>
+        <p class="page-subtitle">Write it in your own words, then pick the closest area to explore follow-up questions.</p>
+    </div>
+
+    <form class="card" th:action="@{/assessment/problem}" th:object="${problemForm}" method="post" novalidate>
+        <div class="card-section alert-section" th:if="${#fields.hasAnyErrors()}">
+            <div class="alert alert-error alert--flush" role="alert">
+                <p>Please fill in your problem statement and choose a branch to continue.</p>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <div class="field">
+                <label for="rootProblem">Your problem in plain words<span class="required-mark" aria-hidden="true">*</span></label>
+                <textarea id="rootProblem"
+                          th:field="*{rootProblem}"
+                          placeholder="e.g. We lose track of student attendance between paper registers and donor Excel sheets."
+                          th:classappend="${#fields.hasErrors('rootProblem')} ? ' input-error' : ''"
+                          required></textarea>
+                <p class="field-hint">This text is saved for your summary only; we do not analyse it automatically.</p>
+                <p class="field-error" th:if="${#fields.hasErrors('rootProblem')}" th:errors="*{rootProblem}"></p>
+            </div>
+        </div>
+
+        <div class="card-section">
+            <fieldset class="choice-fieldset">
+                <legend>Which area fits this problem best?<span class="required-mark" aria-hidden="true">*</span></legend>
+                <div class="branch-grid">
+                    <label class="choice-option" th:each="branch : ${content.branches}">
+                        <input type="radio"
+                               th:field="*{branch}"
+                               th:value="${branch.code}">
+                        <span class="choice-box choice-box--branch">
+                            <span class="choice-dot" aria-hidden="true"></span>
+                            <span class="choice-copy">
+                                <span class="choice-title" th:text="${branch.label}">A. Enrolment and attendance</span>
+                                <span class="choice-meta" th:text="${branch.description}">Description</span>
+                            </span>
+                        </span>
+                    </label>
+
+                    <label class="choice-option branch-grid--full">
+                        <input type="radio"
+                               th:field="*{branch}"
+                               value="UNSURE">
+                        <span class="choice-box choice-box--branch">
+                            <span class="choice-dot" aria-hidden="true"></span>
+                            <span class="choice-copy">
+                                <span class="choice-title">I am not sure</span>
+                                <span class="choice-meta">Answer 3 quick prompts on the next screen to narrow it down.</span>
+                            </span>
+                        </span>
+                    </label>
+                </div>
+                <p class="field-error" th:if="${#fields.hasErrors('branch')}" th:errors="*{branch}"></p>
+            </fieldset>
+        </div>
+
+        <div class="card-footer">
+            <a class="btn btn-secondary" th:href="@{/profile}">Back</a>
+            <button type="submit" class="btn btn-primary">Next</button>
+        </div>
+    </form>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
