@@ -1,5 +1,9 @@
 package org.atlas.assessment;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -13,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
 @RequestMapping("/assessment")
+@Tag(name = "Assessment", description = "Problem tree, follow-up questions, and 5 rating pages (requires login)")
 public class AssessmentController {
 
     private final AssessmentService assessmentService;
@@ -27,6 +32,8 @@ public class AssessmentController {
     // 1. Problem tree root page
     // ------------------------------------------------------------------
 
+    @Operation(summary = "Show problem tree root page", description = "Displays the root problem textarea and branch choices (A-D or I am not sure).")
+    @ApiResponse(responseCode = "200", description = "Problem tree HTML form")
     @GetMapping("/problem")
     public String showProblem(Model model) {
         model.addAttribute("problemForm", assessmentService.loadProblemForm());
@@ -34,6 +41,8 @@ public class AssessmentController {
         return "assessment/problem";
     }
 
+    @Operation(summary = "Save root problem and branch", description = "Redirects to /assessment/problem/not-sure when UNSURE is picked, otherwise /assessment/problem/followup.")
+    @ApiResponse(responseCode = "302", description = "Redirect to next screen")
     @PostMapping("/problem")
     public String saveProblem(@Valid @ModelAttribute("problemForm") ProblemForm form,
                               BindingResult bindingResult,
@@ -67,6 +76,8 @@ public class AssessmentController {
     // 2. "I am not sure" screen
     // ------------------------------------------------------------------
 
+    @Operation(summary = "Show 'I am not sure' diagnostic prompts", description = "Asks 3 context prompts and asks the user to pick a branch or continue without one.")
+    @ApiResponse(responseCode = "200", description = "Diagnostic prompts HTML form")
     @GetMapping("/problem/not-sure")
     public String showNotSure(Model model) {
         model.addAttribute("unsureForm", assessmentService.loadUnsureForm());
@@ -74,6 +85,8 @@ public class AssessmentController {
         return "assessment/problem-unsure";
     }
 
+    @Operation(summary = "Save diagnostic prompts", description = "Sets needsDiscussion=true when continuing with branch=NONE, then redirects to /assessment/problem/followup.")
+    @ApiResponse(responseCode = "302", description = "Redirect to follow-up or wrap-up screen")
     @PostMapping("/problem/not-sure")
     public String saveNotSure(@Valid @ModelAttribute("unsureForm") UnsureForm form,
                               BindingResult bindingResult,
@@ -105,8 +118,11 @@ public class AssessmentController {
     // 3. Separate follow-up screen (2-stage PRG for zero-JS branching)
     // ------------------------------------------------------------------
 
+    @Operation(summary = "Show follow-up or wrap-up screen", description = "Shows Q1/Q2 options (edit=options), matching follow-ups, or wrap-up prompts when needsDiscussion is active.")
+    @ApiResponse(responseCode = "200", description = "Follow-up HTML screen")
     @GetMapping("/problem/followup")
-    public String showFollowup(@RequestParam(name = "edit", required = false) String edit, Model model) {
+    public String showFollowup(@Parameter(description = "Pass 'options' to re-select branch Q1/Q2 options")
+                               @RequestParam(name = "edit", required = false) String edit, Model model) {
         String branchCode = assessmentService.getSelectedBranchCode();
         if (branchCode.isEmpty()) {
             return "redirect:/assessment/problem";
@@ -156,6 +172,8 @@ public class AssessmentController {
         return "assessment/problem-followup";
     }
 
+    @Operation(summary = "Save branch Q1 and Q2 option selections", description = "Stage 1 of zero-JS follow-up flow; redirects back to /assessment/problem/followup to reveal matching follow-up prompts.")
+    @ApiResponse(responseCode = "302", description = "Redirect to follow-up answers stage")
     @PostMapping("/problem/followup/options")
     public String saveFollowupOptions(@Valid @ModelAttribute("optionsForm") FollowupOptionsForm form,
                                       BindingResult bindingResult,
@@ -178,6 +196,8 @@ public class AssessmentController {
         return "redirect:/assessment/problem/followup";
     }
 
+    @Operation(summary = "Save follow-up answers and ending goals", description = "Saves follow-up text, triedBefore, and goal3Months, then redirects to /assessment/step/1.")
+    @ApiResponse(responseCode = "302", description = "Redirect to rating step 1")
     @PostMapping("/problem/followup")
     public String saveFollowupAnswers(@Valid @ModelAttribute("answersForm") FollowupAnswersForm form,
                                       BindingResult bindingResult,
@@ -231,8 +251,11 @@ public class AssessmentController {
     // 4. Five rating pages (/assessment/step/1..5)
     // ------------------------------------------------------------------
 
+    @Operation(summary = "Show rating page (1..5)", description = "Renders 3 statements for Tools (1), Workflows (2), Data (3), Team skills (4), or Challenges (5).")
+    @ApiResponse(responseCode = "200", description = "Rating step HTML form")
     @GetMapping("/step/{step}")
-    public String showRatingStep(@PathVariable("step") int step, Model model) {
+    public String showRatingStep(@Parameter(description = "Rating page number from 1 to 5")
+                                 @PathVariable("step") int step, Model model) {
         EducationContent.RatingStep ratingStep = contentService.findRatingStep(step).orElse(null);
         if (ratingStep == null) {
             return "redirect:/assessment/step/1";
@@ -242,8 +265,11 @@ public class AssessmentController {
         return "assessment/rating-step";
     }
 
+    @Operation(summary = "Save partial ratings and go back", description = "Saves any valid 1-5 ratings provided without failing validation, then redirects to the previous page.")
+    @ApiResponse(responseCode = "302", description = "Redirect to previous step or follow-up screen")
     @PostMapping(value = "/step/{step}", params = "direction=back")
-    public String saveAndGoBack(@PathVariable("step") int step,
+    public String saveAndGoBack(@Parameter(description = "Rating page number from 1 to 5")
+                                @PathVariable("step") int step,
                                 @ModelAttribute("ratingForm") RatingStepForm form) {
         if (contentService.findRatingStep(step).isPresent()) {
             // Saves any partial valid 1-5 choices before navigating back
@@ -255,8 +281,12 @@ public class AssessmentController {
         return "redirect:/assessment/step/" + (step - 1);
     }
 
+    @Operation(summary = "Validate, save ratings, and advance (or go back)", description = "Requires all 3 ratings (1-5) for direction=next and redirects to the next step. Pass direction=back to save any partial valid ratings without validation and navigate back.")
+    @ApiResponse(responseCode = "302", description = "Redirect to next or previous rating step, or completion state")
+    @ApiResponse(responseCode = "200", description = "Rating step HTML form with validation errors")
     @PostMapping("/step/{step}")
-    public String saveAndGoNext(@PathVariable("step") int step,
+    public String saveAndGoNext(@Parameter(description = "Rating page number from 1 to 5")
+                                @PathVariable("step") int step,
                                 @Valid @ModelAttribute("ratingForm") RatingStepForm form,
                                 BindingResult bindingResult,
                                 Model model) {

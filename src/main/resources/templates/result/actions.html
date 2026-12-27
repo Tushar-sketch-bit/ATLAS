@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
+<head th:replace="~{fragments/layout :: head('Starting Actions')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('actions')}"></header>
+
+<main id="main-content" class="page-shell">
+    <div class="page-header">
+        <span class="eyebrow">3 actions · Illustrative, not validated</span>
+        <h1 class="page-title">Your starting plan</h1>
+        <p class="page-subtitle">Exactly three low-cost actions ordered High, Medium, and Low to keep your team focused.</p>
+    </div>
+
+    <div class="alert alert-info" role="status" th:if="${summary.needsDiscussion}">
+        <p><strong>Needs discussion:</strong> No priority branch was selected, so these three actions come from your lowest-scoring areas.</p>
+    </div>
+
+    <section class="action-list" aria-label="Prioritized starting actions">
+        <article class="card action-card" th:each="card : ${summary.actions}">
+            <div class="card-section">
+                <div class="action-meta-row">
+                    <span class="badge"
+                          th:classappend="${card.priority.name() == 'HIGH'} ? ' badge-accent' : ''"
+                          th:text="${card.priority.label + ' priority'}">High priority</span>
+                    <span class="badge" th:text="${card.areaLabel}">Workflows</span>
+                    <span class="badge" th:text="${'Effort: ' + card.effort}">Effort: Medium</span>
+                    <span class="badge badge-accent" th:if="${card.priorityBranch}">Chosen branch</span>
+                    <span class="badge tabular" th:text="${card.score + '/100'}">50/100</span>
+                </div>
+
+                <h2 class="action-title" th:text="${card.title}">Write one standard process with a simple form</h2>
+
+                <p class="strength-note" th:if="${card.strength}">
+                    This area scored <strong class="tabular" th:text="${card.score}">67</strong>/100 (strength).
+                    This action <strong>maintains or improves</strong> what is already working well.
+                </p>
+            </div>
+
+            <div class="card-section action-grid">
+                <div class="action-block">
+                    <h3 class="action-block-label">1. What you told us</h3>
+                    <p th:text="${card.whatYouToldUs}">Lowest statement</p>
+                </div>
+
+                <div class="action-block">
+                    <h3 class="action-block-label">2. What you possibly do not know</h3>
+                    <p th:text="${card.whatYouMayNotKnow}">Fixed insight sentence</p>
+                </div>
+
+                <div class="action-block">
+                    <h3 class="action-block-label">3. What fits your surroundings</h3>
+                    <p th:text="${card.whatFitsSurroundings}">Context adaptation</p>
+                </div>
+
+                <div class="action-block">
+                    <h3 class="action-block-label">4. How we can help</h3>
+                    <p th:text="${card.howWeCanHelp}">Setup and training</p>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <span class="muted-note">Illustrative, not validated · Progress tracker comes in Milestone 4.</span>
+                <span class="badge"
+                      th:classappend="${card.status.name() == 'COMPLETED'} ? ' badge-ok' : (${card.status.name() == 'IN_PROGRESS'} ? ' badge-accent' : '')"
+                      th:text="${'Status: ' + card.status.label}">Status: Not started</span>
+            </div>
+        </article>
+    </section>
+
+    <div class="step-actions">
+        <a class="btn btn-secondary" th:href="@{/results}">Back to results</a>
+        <a class="btn btn-secondary" th:href="@{/assessment/problem}">Edit assessment</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

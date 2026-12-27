@@ -1,5 +1,8 @@
 package org.atlas.profile;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.atlas.assessment.AssessmentService;
 import org.springframework.stereotype.Controller;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 @Controller
+@Tag(name = "Profile", description = "NGO profile creation and updates (requires login)")
 public class ProfileController {
 
     private final ProfileService profileService;
@@ -31,6 +35,8 @@ public class ProfileController {
         return SmartphoneAccess.values();
     }
 
+    @Operation(summary = "Show NGO profile form", description = "Loads the single saved NGO profile and current 8-step stepper state.")
+    @ApiResponse(responseCode = "200", description = "Profile HTML form")
     @GetMapping("/profile")
     public String showProfile(Model model) {
         model.addAttribute("profileForm", profileService.loadForm());
@@ -38,6 +44,9 @@ public class ProfileController {
         return "profile/form";
     }
 
+    @Operation(summary = "Save NGO profile", description = "Validates and persists the NGO profile (education sector only). Set direction=next to continue to /assessment/problem.")
+    @ApiResponse(responseCode = "302", description = "Redirect to /profile?saved or /assessment/problem")
+    @ApiResponse(responseCode = "200", description = "Profile HTML form with validation errors")
     @PostMapping("/profile")
     public String saveProfile(@Valid @ModelAttribute("profileForm") ProfileForm form,
                               BindingResult bindingResult,

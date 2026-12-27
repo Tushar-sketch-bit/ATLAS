@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
+<head th:replace="~{fragments/layout :: head('Results')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('results')}"></header>
+
+<main id="main-content" class="page-shell">
+    <div class="page-header">
+        <span class="eyebrow">Results · Illustrative, not validated</span>
+        <h1 class="page-title">Your starting snapshot</h1>
+        <p class="page-subtitle">Scores run from 0 to 100. Scores of 60 or more are strengths; below 60 are areas to improve.</p>
+    </div>
+
+    <div class="alert alert-info" role="status">
+        <p>
+            <strong>Priority focus:</strong>
+            <span th:text="${summary.selectedBranchLabel}">A. Enrolment and attendance</span>
+            <span th:if="${summary.needsDiscussion}"> · Marked for team discussion</span>
+        </p>
+    </div>
+
+    <section class="score-list" aria-label="Area scores">
+        <article class="card score-card" th:each="item : ${summary.scores}">
+            <div class="score-card-body">
+                <div class="score-card-head">
+                    <div class="score-title-wrap">
+                        <h2 class="card-title" th:text="${item.label}">Tools</h2>
+                        <div class="badge-row">
+                            <span class="badge"
+                                  th:classappend="${item.strength} ? ' badge-ok' : ' badge-warn'"
+                                  th:text="${item.statusLabel}">Area to improve</span>
+                            <span class="badge badge-accent" th:if="${item.priorityBranch}">Chosen branch</span>
+                            <span class="badge">Illustrative, not validated</span>
+                        </div>
+                    </div>
+                    <div class="score-figure tabular">
+                        <span class="score-value" th:text="${item.score}">50</span>
+                        <span class="score-denom">/100</span>
+                    </div>
+                </div>
+
+                <div class="score-bar-track" role="progressbar"
+                     th:attr="aria-valuenow=${item.score},aria-valuemin=0,aria-valuemax=100,aria-label=${item.label + ' score'}">
+                    <div class="score-bar-fill"
+                         th:classappend="${item.strength} ? ' is-strength' : ''"
+                         th:style="'width:' + ${item.score} + '%'"></div>
+                </div>
+
+                <p class="muted-note">
+                    Lowest statement: <span th:text="${item.lowestStatement}">Statement</span>
+                    (<span class="tabular" th:text="${item.lowestRating}">1</span>/5 ·
+                    <span th:text="${item.lowestRatingLabel}">Strongly disagree</span>)
+                </p>
+            </div>
+        </article>
+    </section>
+
+    <div class="step-actions">
+        <a class="btn btn-secondary" th:href="@{/assessment/step/5}">Review answers</a>
+        <a class="btn btn-primary" th:href="@{/actions}">View 3 priority actions</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
