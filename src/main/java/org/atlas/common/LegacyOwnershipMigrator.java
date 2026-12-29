@@ -70,6 +70,16 @@ public class LegacyOwnershipMigrator {
                         return;
                     }
 
+                    // PostgreSQL deployments already ship with the multi-user schema; avoid unnecessary DDL checks.
+                    String product = conn.getMetaData().getDatabaseProductName();
+                    if (product != null && product.toLowerCase(Locale.ROOT).contains("postgres")
+                            && columnExists(conn, "ngo_profile", "user_id")
+                            && columnExists(conn, "answer", "user_id")
+                            && columnExists(conn, "action_item", "user_id")) {
+                        conn.commit();
+                        return;
+                    }
+
                     Long ownerId = findEarliestUserId(conn);
                     boolean migratedAny = false;
                     migratedAny |= migrateTable(conn, "ngo_profile", ownerId, null);
