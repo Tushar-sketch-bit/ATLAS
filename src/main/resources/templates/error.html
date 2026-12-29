@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('')}"></header>
+
+<main id="main-content" class="page-shell page-shell--narrow">
+    <div class="card">
+        <div class="card-section">
+            <span class="eyebrow" th:text="${status != null} ? ('HTTP ' + ${status}) : 'Error'">Error</span>
+            <h1 class="page-title"
+                th:text="${errorTitle != null} ? ${errorTitle} : (${status == 400} ? 'Invalid request' : (${status == 403} ? 'Access denied' : (${status == 404} ? 'Page not found' : (${status == 405} ? 'Method not allowed' : (${status == 409} ? 'Conflicting update' : (${status == 503} ? 'Database unavailable' : 'Something went wrong'))))))">
+                Something went wrong
+            </h1>
+            <p class="page-subtitle"
+               th:text="${errorMessage != null} ? ${errorMessage} : (${status == 400} ? 'Some submitted information was invalid or missing. Please check the form and try again.' : (${status == 403} ? 'Your session may have expired or a form token was missing. Try again from the home page.' : (${status == 404} ? 'The page you requested does not exist in ATLAS.' : (${status == 405} ? 'This action cannot be performed with that request method.' : (${status == 409} ? 'Another request updated this record at the same time. Please reload and try again.' : (${status == 503} ? 'The local database is temporarily unavailable. Please try again in a moment.' : 'An unexpected error occurred. Your saved data is safe.'))))))">
+                An unexpected error occurred.
+            </p>
+            <p class="field-hint error-ref" th:if="${errorRef != null}">
+                Reference: <code class="tabular" th:text="${errorRef}">00000000</code>
+            </p>
+        </div>
+        <div class="card-footer">
+            <a class="btn btn-primary btn-full" th:if="${retryUrl != null}" th:href="@{${retryUrl}}">Retry</a>
+            <a class="btn btn-full"
+               th:classappend="${retryUrl != null} ? 'btn-secondary' : 'btn-primary'"
+               th:href="${isAuthenticated} ? @{/profile} : @{/}">Return to ATLAS</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

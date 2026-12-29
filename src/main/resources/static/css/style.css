@@ -225,6 +225,8 @@ textarea:focus-visible {
     font-weight: 500;
     color: var(--text-muted);
     border: 1px solid transparent;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -243,7 +245,9 @@ textarea:focus-visible {
 
 .inline-form {
     margin: 0;
-    display: inline;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
 }
 
 /* ==========================================================================
@@ -617,9 +621,11 @@ fieldset.choice-fieldset legend {
     color: var(--text-muted);
     border-color: var(--border);
     min-height: 34px;
-    padding: 0 0.85rem;
+    padding: 0 0.9rem;
     font-size: 0.85rem;
     font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .btn-ghost:hover {
@@ -715,7 +721,33 @@ fieldset.choice-fieldset legend {
 }
 
 .theme-toggle {
-    gap: 0.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-width: fit-content;
+    width: auto;
+    padding: 0 0.95rem;
+    line-height: 1.2;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.theme-toggle svg {
+    display: block;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.theme-toggle span {
+    display: inline-block;
+    line-height: 1.2;
+}
+
+.auth-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
 }
 
 .tabular {
@@ -1200,6 +1232,86 @@ fieldset.choice-fieldset legend {
 }
 
 /* ==========================================================================
+   Milestone 4: Tracker & Accessibility Helpers
+   ========================================================================== */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.tracker-reason {
+    margin: var(--space-3) 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+}
+
+.tracker-form {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.tracker-select {
+    flex: 1;
+    min-width: 0;
+}
+
+.stale-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.alert-actions {
+    flex-shrink: 0;
+}
+
+.btn-sm {
+    min-height: 34px;
+    padding: 0 0.9rem;
+    font-size: 0.85rem;
+}
+
+.action-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-wrap: wrap;
+}
+
+.error-ref {
+    margin-top: var(--space-3);
+}
+
+.page-title,
+.page-subtitle,
+.choice-title,
+.choice-meta,
+.rating-statement,
+.action-title,
+.tracker-reason,
+.alert,
+.muted-note,
+.scale-label,
+code {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* ==========================================================================
    Footer
    ========================================================================== */
 
@@ -1245,12 +1357,36 @@ fieldset.choice-fieldset legend {
         width: 100%;
     }
 
+    .tracker-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .tracker-form .btn {
+        width: 100%;
+    }
+
     .step-actions {
         flex-direction: column-reverse;
         align-items: stretch;
     }
 
     .step-actions .btn {
+        width: 100%;
+    }
+
+    .action-group {
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+    }
+
+    .stale-banner {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .alert-actions .btn {
         width: 100%;
     }
 

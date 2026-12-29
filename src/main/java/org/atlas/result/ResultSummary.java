@@ -1,11 +1,12 @@
 package org.atlas.result;
 
+import java.io.Serializable;
 import java.util.List;
 
 /**
  * Combined scoring snapshot used by /results and /actions.
  */
-public class ResultSummary {
+public class ResultSummary implements Serializable {
 
     private final List<AreaScoreView> scores;
     private final List<ActionCardView> actions;

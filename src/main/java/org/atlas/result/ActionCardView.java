@@ -1,9 +1,11 @@
 package org.atlas.result;
 
+import java.io.Serializable;
+
 /**
  * View model for one prioritized action card on /actions.
  */
-public class ActionCardView {
+public class ActionCardView implements Serializable {
 
     private final String area;
     private final String areaLabel;

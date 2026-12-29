@@ -18,10 +18,11 @@ public class ThemeAdvice {
     @ModelAttribute("currentPath")
     public String currentPath(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        String query = request.getQueryString();
-        if (query != null && !query.isBlank()) {
-            return uri + "?" + query;
+        if (uri == null || uri.isBlank() || uri.startsWith("/error")) {
+            return "/";
         }
-        return uri == null || uri.isBlank() ? "/" : uri;
+        String query = request.getQueryString();
+        String candidate = (query != null && !query.isBlank()) ? uri + "?" + query : uri;
+        return ThemeController.sanitizeLocalPath(candidate);
     }
 }

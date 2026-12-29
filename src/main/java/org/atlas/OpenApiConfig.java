@@ -6,6 +6,7 @@ import org.atlas.assessment.AssessmentController;
 import org.atlas.auth.AuthController;
 import org.atlas.profile.ProfileController;
 import org.atlas.result.ResultController;
+import org.atlas.tracker.TrackerController;
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +24,8 @@ public class OpenApiConfig {
                 AuthController.class,
                 ProfileController.class,
                 AssessmentController.class,
-                ResultController.class
+                ResultController.class,
+                TrackerController.class
         );
     }
 
@@ -37,7 +39,8 @@ public class OpenApiConfig {
                                 Interactive route reference for the ATLAS grassroots NGO prototype.
                                 All application routes return server-rendered Thymeleaf HTML or HTTP 302 redirects (PRG).
                                 State-changing POST requests require a valid CSRF token (`_csrf`) and authenticated session,
-                                except `/signup` (first account only) and `/login`.
+                                except `/signup` and `/login`.
+                                Each account owns separate NGO profile, diagnosis, action plan, and tracker data.
                                 Sign out via `POST /logout` (Spring Security filter, requires CSRF token).
                                 """));
     }

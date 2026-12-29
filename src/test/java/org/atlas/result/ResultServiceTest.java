@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +16,8 @@ import java.util.Map;
 import java.util.Optional;
 import org.atlas.assessment.AssessmentService;
 import org.atlas.assessment.ContentService;
+import org.atlas.auth.AuthService;
+import org.atlas.auth.User;
 import org.atlas.profile.InternetQuality;
 import org.atlas.profile.NgoProfile;
 import org.atlas.profile.ProfileService;
@@ -23,6 +26,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class ResultServiceTest {
+
+    private static final Long OWNER_ID = 1L;
 
     private ContentService contentService;
     private AssessmentService assessmentService;
@@ -38,20 +43,23 @@ class ResultServiceTest {
         savedItems = new HashMap<>();
 
         ActionItemRepository repository = mock(ActionItemRepository.class);
-        when(repository.findAll()).thenAnswer(inv -> new ArrayList<>(savedItems.values()));
+        when(repository.findByOwnerId(OWNER_ID)).thenAnswer(inv -> new ArrayList<>(savedItems.values()));
         when(repository.save(any(ActionItem.class))).thenAnswer(inv -> {
             ActionItem item = inv.getArgument(0);
             savedItems.put(item.getArea(), item);
             return item;
         });
 
+        AuthService authService = mock(AuthService.class);
+        when(authService.requireUser(OWNER_ID)).thenReturn(new User("lead@ngo.org", "hash"));
+
         NgoProfile profile = new NgoProfile();
         profile.setInternet(InternetQuality.WEAK);
         profile.setSmartphones(SmartphoneAccess.FEW);
         profile.setLanguages("Hindi, Marathi");
-        when(profileService.findProfile()).thenReturn(Optional.of(profile));
+        when(profileService.findProfile(OWNER_ID)).thenReturn(Optional.of(profile));
 
-        resultService = new ResultService(assessmentService, contentService, profileService, repository);
+        resultService = new ResultService(assessmentService, contentService, profileService, repository, authService);
     }
 
     @Test
@@ -105,24 +113,22 @@ class ResultServiceTest {
 
     @Test
     void rebuildsActionsWhilePreservingStatusForStayingAreas() {
-        when(assessmentService.getSelectedBranchCode()).thenReturn("A"); // workflows
-        when(assessmentService.isNeedsDiscussion()).thenReturn(false);
+        when(assessmentService.getSelectedBranchCode(OWNER_ID)).thenReturn("A"); // workflows
+        when(assessmentService.isNeedsDiscussion(OWNER_ID)).thenReturn(false);
 
-        // Set uniform rating 2 (score 25) for everything -> workflows (branch), data, tools (tie)
-        when(assessmentService.getRating(any())).thenReturn(Optional.of(2));
+        when(assessmentService.getRating(eq(OWNER_ID), any())).thenReturn(Optional.of(2));
 
-        ResultSummary first = resultService.calculateAndSyncActions();
+        ResultSummary first = resultService.calculateAndSyncActions(OWNER_ID);
         assertEquals(3, first.getActions().size());
         assertEquals(ActionPriority.HIGH, first.getActions().get(0).getPriority());
         assertEquals("workflows", first.getActions().get(0).getArea());
         assertTrue(first.getActions().get(0).getWhatFitsSurroundings().contains("paper form"));
         assertTrue(first.getActions().get(0).getWhatFitsSurroundings().contains("Hindi, Marathi"));
 
-        // Mark workflows as IN_PROGRESS, then change branch to D (data)
         savedItems.get("workflows").setStatus(ActionStatus.IN_PROGRESS);
-        when(assessmentService.getSelectedBranchCode()).thenReturn("D"); // data
+        when(assessmentService.getSelectedBranchCode(OWNER_ID)).thenReturn("D"); // data
 
-        ResultSummary rebuilt = resultService.calculateAndSyncActions();
+        ResultSummary rebuilt = resultService.calculateAndSyncActions(OWNER_ID);
         assertEquals(3, rebuilt.getActions().size());
         assertEquals("data", rebuilt.getActions().get(0).getArea());
         assertEquals(ActionStatus.NOT_STARTED, rebuilt.getActions().get(0).getStatus());

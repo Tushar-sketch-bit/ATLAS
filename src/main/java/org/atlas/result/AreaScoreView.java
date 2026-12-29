@@ -1,9 +1,11 @@
 package org.atlas.result;
 
+import java.io.Serializable;
+
 /**
  * View model for one area row on /results.
  */
-public class AreaScoreView {
+public class AreaScoreView implements Serializable {
 
     private final String area;
     private final String label;

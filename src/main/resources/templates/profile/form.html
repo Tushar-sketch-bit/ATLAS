@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
 <head th:replace="~{fragments/layout :: head('NGO Profile')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header('profile')}"></header>
@@ -11,6 +11,17 @@
         <span class="eyebrow">Step 1 · Profile</span>
         <h1 class="page-title">Tell us about your NGO</h1>
         <p class="page-subtitle">A quick snapshot so later recommendations match your team size, internet, and devices.</p>
+    </div>
+
+    <div class="alert alert-info" role="status" th:if="${incompleteMessage}">
+        <p th:text="${incompleteMessage}"></p>
+    </div>
+
+    <div class="alert alert-error stale-banner" role="alert" th:if="${staleData}">
+        <p th:text="${staleMessage}">Showing the last loaded data, which may not be current.</p>
+        <div class="alert-actions" th:if="${retryUrl != null}">
+            <a class="btn btn-secondary btn-sm" th:href="@{${retryUrl}}">Retry</a>
+        </div>
     </div>
 
     <div class="alert alert-success" role="status" th:if="${param.saved}">
@@ -88,6 +99,7 @@
                     <input id="languages"
                            type="text"
                            th:field="*{languages}"
+                           th:classappend="${#fields.hasErrors('languages')} ? ' input-error' : ''"
                            placeholder="e.g. Marathi, Hindi, English">
                     <p class="field-error" th:if="${#fields.hasErrors('languages')}" th:errors="*{languages}"></p>
                 </div>
@@ -97,6 +109,7 @@
                     <input id="focusAreas"
                            type="text"
                            th:field="*{focusAreas}"
+                           th:classappend="${#fields.hasErrors('focusAreas')} ? ' input-error' : ''"
                            placeholder="e.g. After-school tutoring, foundational literacy, parent outreach">
                     <p class="field-error" th:if="${#fields.hasErrors('focusAreas')}" th:errors="*{focusAreas}"></p>
                 </div>
@@ -154,6 +167,7 @@
                     <input id="techSupport"
                            type="text"
                            th:field="*{techSupport}"
+                           th:classappend="${#fields.hasErrors('techSupport')} ? ' input-error' : ''"
                            placeholder="e.g. No dedicated person; one coordinator helps with spreadsheets">
                     <p class="field-error" th:if="${#fields.hasErrors('techSupport')}" th:errors="*{techSupport}"></p>
                 </div>
@@ -169,6 +183,7 @@
                 <label for="donorReports">Donor reporting frequency &amp; format</label>
                 <textarea id="donorReports"
                           th:field="*{donorReports}"
+                          th:classappend="${#fields.hasErrors('donorReports')} ? ' input-error' : ''"
                           placeholder="e.g. Quarterly Excel reports on attendance, enrolment, and assessment progress"></textarea>
                 <p class="field-error" th:if="${#fields.hasErrors('donorReports')}" th:errors="*{donorReports}"></p>
             </div>

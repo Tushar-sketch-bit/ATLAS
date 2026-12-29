@@ -1,12 +1,15 @@
 package org.atlas.auth;
 
+import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 /**
- * Loads the stored account for Spring Security form login.
+ * Loads the stored account for Spring Security form login,
+ * returning an AtlasUserPrincipal carrying the immutable userId.
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -23,9 +26,11 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         User user = userRepository.findByEmailIgnoreCase(lookup)
                 .orElseThrow(() -> new UsernameNotFoundException("Account not found."));
 
-        return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
-                .password(user.getPasswordHash())
-                .roles("USER")
-                .build();
+        return new AtlasUserPrincipal(
+                user.getId(),
+                user.getEmail(),
+                user.getPasswordHash(),
+                List.of(new SimpleGrantedAuthority("ROLE_USER"))
+        );
     }
 }

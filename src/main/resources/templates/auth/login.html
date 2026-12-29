@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
 <head th:replace="~{fragments/layout :: head('Log in')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header('login')}"></header>
 
 <main id="main-content" class="page-shell page-shell--narrow">
     <div class="page-header">
-        <span class="eyebrow">Local workspace</span>
+        <span class="eyebrow">Account access</span>
         <h1 class="page-title">Sign in to ATLAS</h1>
         <p class="page-subtitle">Pick up your NGO profile, problem diagnosis, and starting plan.</p>
     </div>
 
     <div class="alert alert-success" role="status" th:if="${param.registered}">
-        <p>Account created. Sign in with your email and password to continue.</p>
+        <p>Account created. Log in with your email and password to continue.</p>
     </div>
     <div class="alert alert-success" role="status" th:if="${param.logout}">
         <p>You have been logged out.</p>
@@ -20,8 +20,8 @@
     <div class="alert alert-error" role="alert" th:if="${param.error}">
         <p>Invalid email or password. Please try again.</p>
     </div>
-    <div class="alert alert-info" role="status" th:if="${param.closed}">
-        <p>Sign-up is closed because an account already exists for this workspace.</p>
+    <div class="alert alert-error" role="alert" th:if="${param.unavailable}">
+        <p>The local database is temporarily unavailable. Please try again in a moment.</p>
     </div>
 
     <form class="card" th:action="@{/login}" method="post">
@@ -31,7 +31,7 @@
                 <input id="email"
                        name="email"
                        type="email"
-                       autocomplete="username"
+                       autocomplete="off"
                        placeholder="coordinator@example.org"
                        required>
             </div>
@@ -41,19 +41,20 @@
                 <input id="password"
                        name="password"
                        type="password"
-                       autocomplete="current-password"
+                       autocomplete="off"
                        placeholder="Your password"
                        required>
             </div>
         </div>
 
-        <div class="card-footer">
+        <div class="card-footer auth-actions">
             <button type="submit" class="btn btn-primary btn-full">Log in</button>
+            <a class="btn btn-secondary btn-full" th:href="@{/signup}">Sign up</a>
         </div>
     </form>
 
-    <p class="auth-switch" th:if="${registrationOpen}">
-        First time here? <a th:href="@{/signup}">Create the NGO account</a>
+    <p class="auth-switch">
+        New to ATLAS? <a th:href="@{/signup}">Create a new account</a>
     </p>
 </main>
 

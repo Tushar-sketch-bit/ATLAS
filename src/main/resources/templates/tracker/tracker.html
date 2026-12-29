@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
+<head th:replace="~{fragments/layout :: head('Action Tracker')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('tracker')}"></header>
+
+<main id="main-content" class="page-shell">
+    <div class="page-header">
+        <span class="eyebrow">Tracker · 3 actions</span>
+        <h1 class="page-title">Track your starting plan</h1>
+        <p class="page-subtitle">Update each action's status as your team works through it, then download your plain-text summary.</p>
+    </div>
+
+    <div class="alert alert-error stale-banner" role="alert" th:if="${staleData}">
+        <p th:text="${staleMessage}">Showing the last loaded data, which may not be current.</p>
+        <div class="alert-actions" th:if="${retryUrl != null}">
+            <a class="btn btn-secondary btn-sm" th:href="@{${retryUrl}}">Retry</a>
+        </div>
+    </div>
+
+    <div class="alert alert-success" role="status" th:if="${param.saved}">
+        <p>Action status saved.</p>
+    </div>
+
+    <div class="alert alert-error" role="alert" th:if="${errorMessage}">
+        <p th:text="${errorMessage}">Please choose a valid status.</p>
+    </div>
+
+    <section class="action-list" aria-label="Tracked actions">
+        <article class="card action-card" th:each="item : ${actions}">
+            <div class="card-section">
+                <div class="action-meta-row">
+                    <span class="badge"
+                          th:classappend="${item.priority.name() == 'HIGH'} ? ' badge-accent' : ''"
+                          th:text="${item.priority.label + ' priority'}">High priority</span>
+                    <span class="badge" th:text="${item.area}">workflows</span>
+                    <span class="badge" th:text="${'Effort: ' + item.effort}">Effort: Medium</span>
+                    <span class="badge"
+                          th:classappend="${item.status.name() == 'COMPLETED'} ? ' badge-ok' : (${item.status.name() == 'IN_PROGRESS'} ? ' badge-accent' : '')"
+                          th:text="${item.status.label}">Not started</span>
+                </div>
+
+                <h2 class="action-title" th:text="${item.title}">Action title</h2>
+                <p class="tracker-reason" th:text="${item.reason}">Reason summary</p>
+            </div>
+
+            <div class="card-footer">
+                <form class="tracker-form" th:action="@{/tracker}" method="post">
+                    <input type="hidden" name="actionId" th:value="${item.id}">
+                    <input type="hidden" name="area" th:value="${item.area}">
+                    <label class="sr-only" th:for="${'status-' + item.area}" th:text="${'Status for ' + item.title}">Status</label>
+                    <select class="tracker-select" th:id="${'status-' + item.area}" name="status">
+                        <option th:each="st : ${statuses}"
+                                th:value="${st.name()}"
+                                th:text="${st.label}"
+                                th:selected="${st == item.status}">Not started</option>
+                    </select>
+                    <button type="submit" class="btn btn-primary">Save</button>
+                </form>
+            </div>
+        </article>
+    </section>
+
+    <div class="step-actions">
+        <a class="btn btn-secondary" th:href="@{/actions}">Back to actions</a>
+        <a class="btn btn-primary" th:href="@{/summary/download}">Download summary (.txt)</a>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

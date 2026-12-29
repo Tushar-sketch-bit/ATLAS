@@ -11,6 +11,13 @@
         <p class="page-subtitle">Exactly three low-cost actions ordered High, Medium, and Low to keep your team focused.</p>
     </div>
 
+    <div class="alert alert-error stale-banner" role="alert" th:if="${staleData}">
+        <p th:text="${staleMessage}">Showing the last loaded data, which may not be current.</p>
+        <div class="alert-actions" th:if="${retryUrl != null}">
+            <a class="btn btn-secondary btn-sm" th:href="@{${retryUrl}}">Retry</a>
+        </div>
+    </div>
+
     <div class="alert alert-info" role="status" th:if="${summary.needsDiscussion}">
         <p><strong>Needs discussion:</strong> No priority branch was selected, so these three actions come from your lowest-scoring areas.</p>
     </div>
@@ -59,7 +66,7 @@
             </div>
 
             <div class="card-footer">
-                <span class="muted-note">Illustrative, not validated · Progress tracker comes in Milestone 4.</span>
+                <span class="muted-note">Illustrative, not validated · Update progress in the Tracker.</span>
                 <span class="badge"
                       th:classappend="${card.status.name() == 'COMPLETED'} ? ' badge-ok' : (${card.status.name() == 'IN_PROGRESS'} ? ' badge-accent' : '')"
                       th:text="${'Status: ' + card.status.label}">Status: Not started</span>
@@ -69,7 +76,10 @@
 
     <div class="step-actions">
         <a class="btn btn-secondary" th:href="@{/results}">Back to results</a>
-        <a class="btn btn-secondary" th:href="@{/assessment/problem}">Edit assessment</a>
+        <div class="action-group">
+            <a class="btn btn-secondary" th:href="@{/summary/download}">Download summary (.txt)</a>
+            <a class="btn btn-primary" th:href="@{/tracker}">Open action tracker</a>
+        </div>
     </div>
 </main>
 

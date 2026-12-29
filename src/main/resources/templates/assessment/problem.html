@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
 <head th:replace="~{fragments/layout :: head('Problem Tree')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header('assessment')}"></header>
@@ -11,6 +11,10 @@
         <span class="eyebrow">Step 2 · Problem tree</span>
         <h1 class="page-title" th:text="${content.rootQuestion}">What problem do you want to solve first?</h1>
         <p class="page-subtitle">Write it in your own words, then pick the closest area to explore follow-up questions.</p>
+    </div>
+
+    <div class="alert alert-info" role="status" th:if="${incompleteMessage}">
+        <p th:text="${incompleteMessage}"></p>
     </div>
 
     <form class="card" th:action="@{/assessment/problem}" th:object="${problemForm}" method="post" novalidate>

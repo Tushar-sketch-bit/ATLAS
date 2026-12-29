@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
 <head th:replace="~{fragments/layout :: head(${ratingStep.title} + ' · Rating Step ' + ${ratingStep.step})}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header('assessment')}"></header>
@@ -13,13 +13,21 @@
         <p class="page-subtitle" th:text="${ratingStep.subtitle}">Rate how well this area works today.</p>
     </div>
 
+    <div class="alert alert-info" role="status" th:if="${incompleteMessage}">
+        <p th:text="${incompleteMessage}"></p>
+    </div>
+
+    <div class="alert alert-error" role="alert" th:if="${errorMessage}">
+        <p th:text="${errorMessage}"></p>
+    </div>
+
     <div class="alert alert-success" role="status" th:if="${param.done}">
         <p th:if="${assessmentComplete}">
-            <strong>All steps saved!</strong> Your problem tree and all 15 ratings are persisted in H2.
-            Milestone 3 will unlock your scored results and 3-action plan at <code>/results</code>.
+            <strong>All steps saved!</strong> View your scores and starting plan on <a th:href="@{/results}">Results</a>.
         </p>
         <p th:unless="${assessmentComplete}">
-            <strong>Step 5 saved!</strong> Use the stepper above to finish any earlier incomplete step before results unlock in Milestone 3.
+            <strong>Step 5 saved!</strong> Please finish any earlier incomplete step before viewing results.
+            <a th:href="@{${firstIncompleteStep}}">Go to next incomplete step</a>.
         </p>
     </div>
 

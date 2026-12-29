@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
 <head th:replace="~{fragments/layout :: head('Narrow Down Your Problem')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header('assessment')}"></header>
@@ -11,6 +11,10 @@
         <span class="eyebrow">Step 3 · Clarify</span>
         <h1 class="page-title">Let's narrow it down</h1>
         <p class="page-subtitle">Answer three quick questions about last week, then pick a branch or continue without one.</p>
+    </div>
+
+    <div class="alert alert-info" role="status" th:if="${incompleteMessage}">
+        <p th:text="${incompleteMessage}"></p>
     </div>
 
     <form class="card" th:action="@{/assessment/problem/not-sure}" th:object="${unsureForm}" method="post" novalidate>

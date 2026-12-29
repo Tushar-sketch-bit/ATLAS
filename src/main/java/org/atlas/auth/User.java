@@ -8,7 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
 /**
- * Single local account for the ATLAS workspace.
+ * User account for ATLAS authentication and data ownership.
  * Mapped to "app_user" because "user" is a reserved keyword in H2.
  */
 @Entity

@@ -30,6 +30,7 @@ public class ThemeController {
         cookie.setPath("/");
         cookie.setMaxAge(THIRTY_DAYS_SECONDS);
         cookie.setHttpOnly(true);
+        cookie.setSecure(request.isSecure());
         cookie.setAttribute("SameSite", "Lax");
         response.addCookie(cookie);
 
@@ -48,14 +49,19 @@ public class ThemeController {
         return DARK;
     }
 
-    private String sanitizeLocalPath(String path) {
+    public static String sanitizeLocalPath(String path) {
         if (path == null || path.isBlank()) {
             return "/";
         }
+        for (int i = 0; i < path.length(); i++) {
+            char ch = path.charAt(i);
+            if (ch < 0x20 || ch == 0x7f || ch == '\\') {
+                return "/";
+            }
+        }
         String trimmed = path.trim();
         // Prevent open redirects: allow only single-leading-slash relative paths
-        if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.contains("://")
-                || trimmed.contains("\r") || trimmed.contains("\n")) {
+        if (!trimmed.startsWith("/") || trimmed.startsWith("//") || trimmed.contains("://")) {
             return "/";
         }
         return trimmed;

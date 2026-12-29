@@ -1,11 +1,15 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:attr="data-theme=${currentTheme}">
 <head th:replace="~{fragments/layout :: head('Follow-up Questions')}"></head>
 <body>
 <header th:replace="~{fragments/layout :: header('assessment')}"></header>
 
 <main id="main-content" class="page-shell">
     <nav th:replace="~{fragments/stepper :: stepper(${stepper})}"></nav>
+
+    <div class="alert alert-info" role="status" th:if="${incompleteMessage}">
+        <p th:text="${incompleteMessage}"></p>
+    </div>
 
     <!-- Stage 1: Pick Q1 & Q2 options for selected branch (zero-JS server round-trip) -->
     <div th:if="${stage == 'options'}">
